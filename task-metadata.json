@@ -3,7 +3,7 @@
   "task_id": "algobridge-0001__scanpy__absorbs__bbknn",
   "algorithm_question_id": "ALGOBRIDGE-0001",
   "candidate_id": "WFBRIDGE-0156",
-  "authoring_state": "source_materialized",
+  "authoring_state": "accepted",
   "execution_target": "cpu",
   "title": "Scanpy 原生 batch-balanced kNN 图",
   "domain": "single-cell",

@@ -10,7 +10,7 @@ keywords = ["workflow-algorithm-bench", "algorithm-migration", "single-cell"]
 [metadata]
 difficulty = "hard"
 category = "workflow-algorithm-bench"
-authoring_state = "source_materialized"
+authoring_state = "accepted"
 execution_target = "cpu"
 tags = ["scanpy", "bbknn", "nearest-neighbors", "graph", "differential", "no-network"]
 

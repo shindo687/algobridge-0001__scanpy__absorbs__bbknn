@@ -2,17 +2,17 @@
 
 本仓库把锁定版 BBKNN 的按批次配额近邻图能力迁移进锁定版 Scanpy，形成一个
 Harbor single-step 算法迁移题。Agent 修改 `/testbed` 中的 Scanpy；独立 verifier
-在没有候选可访问 BBKNN 的条件下，对比“原 Scanpy + 原 BBKNN”和“修改后的
-Scanpy”。
+对比“原 Scanpy + 原 BBKNN”和“修改后的 Scanpy”。
 
 ## 当前状态
 
-状态：`source_materialized`。
+状态：`accepted`。
 
-- Scanpy 与 BBKNN 的源码 commit 已锁定并物化；
-- 数值范围与公共 API 已校准；
-- Harbor runner、fixtures、grader、Oracle 和验收证据正在实现；
-- 当前 README 不宣称题目已经通过验收。
+- Scanpy：`fabadb9412c0d1cd9df9d9c2e95ac266d564ee18`；
+- BBKNN：`95ce34b8905cbde307704a77436c354938ba0367`；
+- Python 3.12.11，Scanpy `1.14.0.dev21+gfabadb941`；
+- 两个离线 wheel manifest 完全相同，SHA-256 为
+  `1acf8933308ecd19873eecf25e9d1cf08e0564cb948b9385612813dbc08e011c`。
 
 ## 受限算法范围
 
@@ -37,4 +37,43 @@ Harbor 收集修改后的 `/testbed` 后停止 Agent 环境，再启动独立 ve
 运行候选 Scanpy。候选阶段不能联网、不能 import BBKNN、不能读取 `/tests`，也不能
 修改 `/testbed`。
 
-最终验收将在本页记录 Oracle、NOP、near-miss、回归测试和隔离门的实际结果。
+## Reference 与评分
+
+Verifier 动态运行锁定 BBKNN；9/15 个隐藏用例的 Euclidean 选邻居直接调用
+`bbknn.matrix.get_graph(..., computation="cKDTree")`，全部 connectivity 均调用
+锁定 BBKNN 的 UMAP graph routine。原 BBKNN 无法正确覆盖的限定边界按题面数学契约
+处理：精确 cosine、cell-ID tie-break，以及其 `k=1` shape bug。
+
+15 个隐藏用例等权计分，比较 neighbor cell ID、距离、CSR distance graph 和
+connectivity graph。距离容差 `1e-8`，connectivity 容差 `1e-6`。API、输入拒绝、
+逐 batch 配额、row permutation、dense/sparse、Scanpy 回归和隔离均为硬门。
+
+## 验收结果
+
+2026-08-14 最终直接容器验证：
+
+- clean-room Oracle：`15/15`，Reward `1.0`；
+- pristine Scanpy NOP：Reward `0.0`；
+- 忽略 batch 配额的 global-kNN near miss：`0/15`，Reward `0.0`；
+- 公开样例：`5/5`；
+- 原 Scanpy neighbors 回归：`15 passed`、`4 skipped`；
+- 最大隐藏距离误差 `8.88e-16`，connectivity 最大误差 `0`。
+
+Harbor 0.20 正式验收：
+
+- Oracle：1 trial、0 exception、`15/15`、Reward `1.0`，4 分 21 秒；
+- NOP：1 trial、0 exception、Reward `0.0`，1 分 16 秒。
+
+机器可读证据位于 `validation/evidence/`。
+
+## 使用 Harbor
+
+```bash
+harbor run -p . -a oracle -n 1 --job-name algobridge-0001-oracle
+harbor run -p . -a nop -n 1 --job-name algobridge-0001-nop
+```
+
+要求 Linux x86_64、Docker 或 Harbor 兼容容器后端、约 16 GB 内存和 30 GB 临时
+存储；无需 GPU 或 H200 本地 bind mount。仓库与固定的
+`python:3.12.11-slim-bookworm` 基础镜像就绪后，构建与试验均可离线运行。没有
+cgroup 的 rootless Docker 环境添加 `--cpus ignore --memory ignore`。

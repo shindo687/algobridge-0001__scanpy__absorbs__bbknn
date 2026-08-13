@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections import Counter
 
 import numpy as np
 from scipy import sparse
@@ -425,6 +426,9 @@ def main():
         if len(reference.get("results", [])) != len(cases):
             raise RuntimeError("reference returned the wrong number of results")
         report["reference_provenance"] = reference.get("provenance", {})
+        report["reference_selection_backends"] = dict(
+            Counter(item["selection_backend"] for item in reference["results"])
+        )
         report["reference_stderr"] = reference_stderr[-2000:]
 
         log("[2/7] Scanning candidate changes and materializing isolated Scanpy")
@@ -447,10 +451,20 @@ def main():
         details, passed_count = [], 0
         for case, expected, actual_item in zip(cases, reference["results"], candidate["results"], strict=True):
             if not actual_item.get("ok"):
-                detail = {"name": case["name"], "passed": False, "candidate_error": actual_item.get("error")}
+                detail = {
+                    "name": case["name"],
+                    "passed": False,
+                    "reference_selection_backend": expected["selection_backend"],
+                    "candidate_error": actual_item.get("error"),
+                }
             else:
                 passed, comparison = compare_case(expected, actual_item["result"], case)
-                detail = {"name": case["name"], "passed": passed, **comparison}
+                detail = {
+                    "name": case["name"],
+                    "passed": passed,
+                    "reference_selection_backend": expected["selection_backend"],
+                    **comparison,
+                }
                 passed_count += int(passed)
             details.append(detail)
         report["cases"] = details
