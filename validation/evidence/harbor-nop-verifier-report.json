@@ -8,6 +8,11 @@
     "numpy_version": "2.5.2",
     "scanpy_version": "1.14.0.dev21+gfabadb941"
   },
+  "reference_selection_backends": {
+    "bounded_exact_cosine": 3,
+    "bounded_exact_euclidean": 3,
+    "locked_bbknn.get_graph[cKDTree]": 9
+  },
   "reference_stderr": "",
   "reward": 0.0,
   "source_scan": {

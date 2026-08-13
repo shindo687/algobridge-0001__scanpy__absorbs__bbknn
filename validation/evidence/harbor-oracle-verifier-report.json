@@ -19,7 +19,8 @@
         "neighbor_distances": 0.0
       },
       "name": "two_batches_k1",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "bounded_exact_euclidean"
     },
     {
       "checks": {
@@ -39,7 +40,8 @@
         "neighbor_distances": 0.0
       },
       "name": "three_imbalanced_batches",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -59,7 +61,8 @@
         "neighbor_distances": 0.0
       },
       "name": "rare_batch_exact_quota",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -79,7 +82,8 @@
         "neighbor_distances": 8.881784197001252e-16
       },
       "name": "high_dimensional",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -99,7 +103,8 @@
         "neighbor_distances": 0.0
       },
       "name": "csr_embedding",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -119,7 +124,8 @@
         "neighbor_distances": 0.0
       },
       "name": "four_batches",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -139,7 +145,8 @@
         "neighbor_distances": 0.0
       },
       "name": "minimum_batch_equals_k",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -159,7 +166,8 @@
         "neighbor_distances": 0.0
       },
       "name": "cosine_two_batches",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "bounded_exact_cosine"
     },
     {
       "checks": {
@@ -179,7 +187,8 @@
         "neighbor_distances": 0.0
       },
       "name": "cosine_three_batches",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "bounded_exact_cosine"
     },
     {
       "checks": {
@@ -199,7 +208,8 @@
         "neighbor_distances": 0.0
       },
       "name": "cosine_csr",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "bounded_exact_cosine"
     },
     {
       "checks": {
@@ -219,7 +229,8 @@
         "neighbor_distances": 0.0
       },
       "name": "duplicate_coordinates",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "bounded_exact_euclidean"
     },
     {
       "checks": {
@@ -239,7 +250,8 @@
         "neighbor_distances": 0.0
       },
       "name": "boundary_tie_uses_cell_id",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "bounded_exact_euclidean"
     },
     {
       "checks": {
@@ -259,7 +271,8 @@
         "neighbor_distances": 0.0
       },
       "name": "copy_and_custom_key",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -279,7 +292,8 @@
         "neighbor_distances": 0.0
       },
       "name": "prepermuted_rows__permuted_input",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     },
     {
       "checks": {
@@ -299,7 +313,8 @@
         "neighbor_distances": 4.440892098500626e-16
       },
       "name": "larger_quota",
-      "passed": true
+      "passed": true,
+      "reference_selection_backend": "locked_bbknn.get_graph[cKDTree]"
     }
   ],
   "dense_sparse_invariant": {
@@ -360,7 +375,7 @@
     "passed": true,
     "regression_returncode": 0,
     "regression_stderr": "",
-    "regression_stdout": "...............ssss                                                      [100%]\n15 passed, 4 skipped, 3 deselected, 1 warning in 62.67s (0:01:02)\n"
+    "regression_stdout": "...............ssss                                                      [100%]\n15 passed, 4 skipped, 3 deselected, 1 warning in 63.07s (0:01:03)\n"
   },
   "hard_gates_passed": true,
   "materialization": "materialized 2 changed Python files in /opt/candidate-runtime",
@@ -383,6 +398,11 @@
     "bbknn_source": "/opt/reference-donor/bbknn/matrix.py",
     "numpy_version": "2.5.2",
     "scanpy_version": "1.14.0.dev21+gfabadb941"
+  },
+  "reference_selection_backends": {
+    "bounded_exact_cosine": 3,
+    "bounded_exact_euclidean": 3,
+    "locked_bbknn.get_graph[cKDTree]": 9
   },
   "reference_stderr": "",
   "reward": 1.0,
