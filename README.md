@@ -61,8 +61,8 @@ connectivity graph。距离容差 `1e-8`，connectivity 容差 `1e-6`。API、�
 
 Harbor 0.20 正式验收：
 
-- Oracle：1 trial、0 exception、`15/15`、Reward `1.0`，4 分 21 秒；
-- NOP：1 trial、0 exception、Reward `0.0`，1 分 16 秒。
+- Oracle：1 trial、0 exception、`15/15`、Reward `1.0`，3 分 6 秒；
+- NOP：1 trial、0 exception、Reward `0.0`，1 分 17 秒。
 
 机器可读证据位于 `validation/evidence/`。
 
