@@ -58,6 +58,19 @@ def validate_result(result, spec):
     expected_batches = sorted(set(spec["batches"]))
     if list(result["batch_order"]) != expected_batches:
         raise ValueError("batch_order is not canonical")
+    actual_batches = np.asarray(spec["batches"], dtype=str)
+    cell_ids = np.asarray(spec["cell_ids"], dtype=str)
+    for batch_position, batch in enumerate(expected_batches):
+        selected = indices[:, batch_position, :]
+        if not np.all(actual_batches[selected] == batch):
+            raise ValueError(f"neighbor tensor violates the quota for batch {batch!r}")
+        for row in range(n):
+            keys = [
+                (float(neighbor_distances[row, batch_position, slot]), cell_ids[selected[row, slot]])
+                for slot in range(k)
+            ]
+            if keys != sorted(keys):
+                raise ValueError("neighbors are not ordered by distance and cell ID")
     for matrix_name in ("distances", "connectivities"):
         encoded = result[matrix_name]
         matrix = sparse.csr_matrix(
@@ -86,4 +99,3 @@ def require_finite_scalar(value, name):
     if not math.isfinite(value):
         raise ValueError(f"{name} must be finite")
     return value
-

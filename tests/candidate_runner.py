@@ -15,6 +15,7 @@ import traceback
 from anndata import AnnData
 import numpy as np
 import pandas as pd
+from scipy import sparse
 
 from protocol import decode_embedding, encode_csr, validate_result
 
@@ -52,6 +53,10 @@ def run_case(function, spec):
     distances_key = "distances" if key == "neighbors" else f"{key}_distances"
     connectivities_key = "connectivities" if key == "neighbors" else f"{key}_connectivities"
     metadata = target.uns[key]
+    if not sparse.isspmatrix_csr(target.obsp[distances_key]):
+        raise TypeError("distance graph must be a CSR matrix")
+    if not sparse.isspmatrix_csr(target.obsp[connectivities_key]):
+        raise TypeError("connectivity graph must be a CSR matrix")
     result = {
         "name": spec["name"],
         "cell_ids": target.obs_names.astype(str).tolist(),

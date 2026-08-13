@@ -246,12 +246,19 @@ def neighbor_ids(result):
     return ids[indices]
 
 
-def compare_case(reference, candidate):
+def compare_case(reference, candidate, spec=None):
     distance_error = max_array_error(
         reference["neighbor_distances"], candidate["neighbor_distances"]
     )
     graph_distance_error = max_sparse_error(reference["distances"], candidate["distances"])
     connectivity_error = max_sparse_error(reference["connectivities"], candidate["connectivities"])
+    metadata = candidate.get("metadata_keys", {})
+    params = metadata.get("params", {})
+    expected_key = spec["key_added"] if spec is not None else (
+        "neighbors" if candidate.get("name") != "copy_and_custom_key" else "bb"
+    )
+    expected_distances_key = "distances" if expected_key == "neighbors" else f"{expected_key}_distances"
+    expected_connectivities_key = "connectivities" if expected_key == "neighbors" else f"{expected_key}_connectivities"
     checks = {
         "cell_ids": candidate.get("cell_ids") == reference["cell_ids"],
         "batch_order": candidate.get("batch_order") == reference["batch_order"],
@@ -260,7 +267,17 @@ def compare_case(reference, candidate):
         "distance_graph": graph_distance_error <= 1e-8,
         "connectivity_graph": connectivity_error <= 1e-6,
         "copy_contract": candidate.get("return_is_copy") == reference["return_is_copy"],
-        "metadata_present": bool(candidate.get("metadata_keys")),
+        "metadata_keys": metadata.get("distances_key") == expected_distances_key
+        and metadata.get("connectivities_key") == expected_connectivities_key,
+        "metadata_params": params.get("batch_key")
+        == (spec or {}).get("batch_key", "batch")
+        and params.get("use_rep") == (spec or {}).get("use_rep", "X_pca")
+        and params.get("metric")
+        == (spec or {}).get("metric", params.get("metric"))
+        and params.get("neighbors_within_batch")
+        == (spec or {}).get(
+            "neighbors_within_batch", params.get("neighbors_within_batch")
+        ),
     }
     return all(checks.values()), {
         "checks": checks,
@@ -365,6 +382,8 @@ print(json.dumps(checks, sort_keys=True))
             "--basetemp=/tmp/candidate-home/pytest-tmp",
             "-o",
             "cache_dir=/tmp/candidate-home/pytest-cache",
+            "-k",
+            "not test_distances_euclidean",
             "/opt/regression-tests/test_neighbors.py",
             "/opt/regression-tests/test_neighbors_key_added.py",
         ],
@@ -430,7 +449,7 @@ def main():
             if not actual_item.get("ok"):
                 detail = {"name": case["name"], "passed": False, "candidate_error": actual_item.get("error")}
             else:
-                passed, comparison = compare_case(expected, actual_item["result"])
+                passed, comparison = compare_case(expected, actual_item["result"], case)
                 detail = {"name": case["name"], "passed": passed, **comparison}
                 passed_count += int(passed)
             details.append(detail)

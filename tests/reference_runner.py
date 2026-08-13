@@ -37,14 +37,33 @@ from bbknn import matrix as donor  # noqa: E402
 DONOR_MATRIX = Path(donor.__file__).resolve()
 
 
-def canonical_exact(pca, batch_list, cell_ids, metric, k):
+def canonical_exact(pca, batch_list, cell_ids, metric, k, *, donor_exact):
     batches = sorted(set(batch_list))
     n = len(cell_ids)
+    donor_distances = donor_indices = None
+    if metric == "euclidean" and donor_exact:
+        # Exercise the locked donor's exact batch-quota search directly.  The
+        # non-tie differential fixtures make its k-result unambiguous.
+        donor_distances, donor_indices = donor.get_graph(
+            pca=pca,
+            batch_list=np.asarray(batch_list, dtype=str),
+            params={
+                "computation": "cKDTree",
+                "metric": "euclidean",
+                "neighbors_within_batch": k,
+                "n_pcs": pca.shape[1],
+            },
+        )
+        donor_distances = donor_distances.reshape(n, len(batches), k)
+        donor_indices = donor_indices.reshape(n, len(batches), k)
     indices = np.empty((n, len(batches), k), dtype=np.int64)
     distances = np.empty((n, len(batches), k), dtype=np.float64)
     for batch_position, batch in enumerate(batches):
         pool = np.flatnonzero(np.asarray(batch_list) == batch)
-        if metric == "euclidean":
+        if donor_indices is not None:
+            candidates = donor_indices[:, batch_position, :]
+            all_distances = donor_distances[:, batch_position, :]
+        elif metric == "euclidean":
             # The locked donor's exact backend and query operation.
             tree = cKDTree(pca[pool])
             all_distances, local = tree.query(pca, k=len(pool), workers=1)
@@ -60,7 +79,7 @@ def canonical_exact(pca, batch_list, cell_ids, metric, k):
             candidates = np.broadcast_to(pool, all_distances.shape)
         for row in range(n):
             order = sorted(
-                range(len(pool)),
+                range(candidates.shape[1]),
                 key=lambda position: (
                     float(all_distances[row, position]),
                     cell_ids[int(candidates[row, position])],
@@ -78,8 +97,16 @@ def run_case(spec):
     cell_ids = [str(value) for value in spec["cell_ids"]]
     k = int(spec["neighbors_within_batch"])
     metric = spec["metric"]
+    # Locked BBKNN 1.6.0 exposes cKDTree's one-dimensional k=1 result without
+    # normalizing its shape, so get_graph cannot assign it to a 2-D slice.
+    # Preserve k=1 in the task contract via the same exact bounded selector.
+    donor_exact = (
+        metric == "euclidean"
+        and k > 1
+        and not spec.get("canonical_ties", False)
+    )
     batch_order, per_batch_indices, per_batch_distances = canonical_exact(
-        pca, batches, cell_ids, metric, k
+        pca, batches, cell_ids, metric, k, donor_exact=donor_exact
     )
     n = len(cell_ids)
     # The graph order is global-by-distance, while the public tensor remains
@@ -114,6 +141,11 @@ def run_case(spec):
         "distances": encode_csr(distances),
         "connectivities": encode_csr(connectivities),
         "return_is_copy": bool(spec.get("copy", False)),
+        "selection_backend": (
+            "locked_bbknn.get_graph[cKDTree]"
+            if donor_exact
+            else f"bounded_exact_{metric}"
+        ),
     }
 
 
